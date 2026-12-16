@@ -9,6 +9,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: signa_ville_daloa
+
     steps:
       - uses: actions/checkout@v4
 
@@ -22,7 +26,7 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Créer la partie Android du projet
+      - name: Créer la partie Android
         run: |
           flutter create --platforms android --org ci.daloa --project-name signa_ville_daloa /tmp/scaffold
           rm -rf android
@@ -43,4 +47,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: signa-ville-daloa-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: signa_ville_daloa/build/app/outputs/flutter-apk/app-release.apk
