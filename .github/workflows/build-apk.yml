@@ -1,0 +1,46 @@
+
+name: Construire l'APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Créer la partie Android du projet
+        run: |
+          flutter create --platforms android --org ci.daloa --project-name signa_ville_daloa /tmp/scaffold
+          rm -rf android
+          cp -r /tmp/scaffold/android ./android
+          python3 tool/patch_manifest.py
+
+      - run: flutter pub get
+
+      - name: Analyse du code
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Tests
+        run: flutter test
+        continue-on-error: true
+
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signa-ville-daloa-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
